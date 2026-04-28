@@ -1,0 +1,58 @@
+<div>Test: {{easiTest?.title}}</div>
+
+<div class="test-groups">
+  @for (group of itemGroups; track group.stemNumber) {
+  <mat-card class="stem-card">
+    <mat-card-header>
+      <mat-card-title>
+        {{ group.stemNumber }}
+      </mat-card-title>
+    </mat-card-header>
+
+    @if (group.imageSrc) {
+    <img class="stem-image" height=100 width=100 [src]="group.imageSrc" [alt]="'Stem image ' + group.stemNumber" />
+    }
+
+    <mat-card-content>
+      @for (item of group.items; track item.id) {
+      <div class="question-row">
+        <div class="question-text">
+          {{ item.trait }}
+        </div>
+      </div>
+      @if (item.optionLabel1 !== null) {
+      <div class="question-row">
+        Option 1
+        Label: {{item.optionLabel1}} Value: {{item.optionValue1}} Score: {{item.optionScore1}}
+      </div>
+      }
+      @if (item.optionLabel2 !== null) {
+      <div class="question-row">
+        Option 2
+        Label: {{item.optionLabel2}} Value: {{item.optionValue2}} Score: {{item.optionScore2}}
+      </div>
+      }
+      @if (item.optionLabel3 !== null) {
+      <div class="question-row">
+        Option 3
+        Label: {{item.optionLabel3}} Value: {{item.optionValue3}} Score: {{item.optionScore3}}
+      </div>
+      }
+      @if (item.optionLabel4 !== null) {
+      <div class="question-row">
+        Option 4
+        Label: {{item.optionLabel4}} Value: {{item.optionValue4}} Score: {{item.optionScore4}}
+      </div>
+      }
+      @if (item.optionLabel5 !== null) {
+      <div class="question-row">
+        Option 5
+        Label: {{item.optionLabel5}} Value: {{item.optionValue5}} Score: {{item.optionScore5}}
+      </div>
+      }
+
+      }
+    </mat-card-content>
+  </mat-card>
+  }
+</div>

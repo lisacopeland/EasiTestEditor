@@ -1,0 +1,66 @@
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-header,
+.app-footer {
+  flex: 0 0 auto;
+  z-index: 10;
+}
+
+.app-header {
+  height: 64px;
+}
+
+.app-footer {
+  height: 48px;
+  font-size: 0.875rem;
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.logo {
+  height: 40px;
+  width: auto;
+}
+
+.avatar {
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  flex: 0 0 20%;
+  max-width: 320px;
+  min-width: 220px;
+  padding: 16px;
+  border-right: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+.content {
+  flex: 1 1 auto;
+  padding: 24px;
+  overflow-y: auto;
+}

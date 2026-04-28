@@ -1,0 +1,12 @@
+{
+  "window.zoomLevel": 1,
+  "editor.fontFamily": "Fira Code",
+  "editor.fontSize": 14,
+  "eslint.validate": ["typescript", "html"],
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "js/ts.suggest.autoImports": true,
+  "js/ts.updateImportsOnPaste.enabled": true,
+  "js/ts.preferences.importModuleSpecifier": "shortest"
+}

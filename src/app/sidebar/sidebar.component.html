@@ -1,0 +1,10 @@
+<h2>EASI Tests</h2>
+<mat-divider></mat-divider>
+
+<mat-nav-list>
+  @for (test of easiTests; track test.id) {
+  <a mat-list-item [routerLink]="['/tests', test.code]">
+    {{ test.title }}
+  </a>
+  }
+</mat-nav-list>

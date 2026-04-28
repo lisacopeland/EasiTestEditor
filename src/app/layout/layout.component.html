@@ -1,0 +1,45 @@
+<div class="app-shell">
+  <mat-toolbar class="app-header">
+    <div class="header-left">
+      <img src="mylogo.png" alt="Logo" class="logo" />
+    </div>
+
+    <div class="header-spacer"></div>
+
+    <div class="header-right">
+      <img src="myavatar.png" alt="User avatar" class="avatar" />
+
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="Open menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        @if (isLoggedIn) {
+        <button mat-menu-item>
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+        } @else {
+        <button mat-menu-item>
+          <mat-icon>login</mat-icon>
+          <span>Login</span>
+        </button>
+        }
+      </mat-menu>
+    </div>
+  </mat-toolbar>
+
+  <main class="app-main">
+    <aside class="sidebar">
+      <app-sidebar></app-sidebar>
+    </aside>
+
+    <section class="content">
+      <router-outlet />
+    </section>
+  </main>
+
+  <mat-toolbar class="app-footer">
+    <span>Footer placeholder</span>
+  </mat-toolbar>
+</div>

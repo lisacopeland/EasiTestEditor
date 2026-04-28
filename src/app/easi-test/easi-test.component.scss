@@ -1,0 +1,31 @@
+.test-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stem-card {
+  padding-bottom: 8px;
+}
+
+.stem-image {
+  height: 100px;
+  width: 100px;
+  object-fit: contain;
+  align-self: flex-start;
+  margin: 8px 16px 16px;
+}
+
+.question-row {
+  padding: 8px 0;
+  border-top: 1px solid #e0e0e0;
+}
+
+.question-label {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.question-text {
+  line-height: 1.4;
+}
