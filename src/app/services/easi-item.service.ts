@@ -9,31 +9,29 @@ export class EasiItemService {
   private itemsByCode = new Map<string, EasiItem[]>();
 
   getAll(code: string): EasiItem[] {
-    let items: EasiItem[] = [];
-    if (code === 'BAL') {
-      items = BAL_items;
-    } else if (code === 'VPRD') {
-      items = VPRD_items;
+    const normalizedCode = this.normalizeCode(code);
+
+    if (!this.itemsByCode.has(normalizedCode)) {
+      const items = this.loadMockItems(normalizedCode);
+      this.itemsByCode.set(normalizedCode, items);
     }
-    this.itemsByCode.set(this.normalizeCode(code), items);
-    return items;
+
+    return this.itemsByCode.get(normalizedCode)!;
   }
 
+  private loadMockItems(code: string): EasiItem[] {
+    if (code === 'VPRD') {
+      return [...VPRD_items];
+    }
+
+    if (code === 'BAL') {
+      return [...BAL_items];
+    }
+
+    return [];
+  }
   getById(code: string, id: number): EasiItem | undefined {
     return this.getAll(code).find((item) => item.id === id);
-  }
-
-  add(code: string, item: EasiItem): EasiItem {
-    const items = this.getAll(code);
-
-    const newItem: EasiItem = {
-      ...item,
-      id: this.getNextId(items),
-    };
-
-    this.itemsByCode.set(this.normalizeCode(code), [...items, newItem]);
-
-    return newItem;
   }
 
   update(code: string, id: number, updatedItem: Partial<EasiItem>): EasiItem | undefined {
@@ -60,10 +58,13 @@ export class EasiItemService {
   }
 
   delete(code: string, id: number): boolean {
-    const items = this.getAll(code);
+    // TODO: should Items get a new stem number?
+    const normalizedCode = this.normalizeCode(code);
+    const items = this.itemsByCode.get(normalizedCode) ?? this.getAll(normalizedCode);
+
     const filteredItems = items.filter((item) => item.id !== id);
 
-    this.itemsByCode.set(this.normalizeCode(code), filteredItems);
+    this.itemsByCode.set(normalizedCode, filteredItems);
 
     return filteredItems.length !== items.length;
   }

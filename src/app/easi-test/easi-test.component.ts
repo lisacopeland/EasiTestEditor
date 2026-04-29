@@ -7,6 +7,8 @@ import { EasiTestService } from '../services/easi-test.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 interface EasiItemCard {
   order: number;
@@ -24,9 +26,11 @@ export class EasiTestComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private easiItemService = inject(EasiItemService);
   private easiTestService = inject(EasiTestService);
+  private dialog = inject(MatDialog);
 
   easiTest: EasiTest | undefined;
   easiItems: EasiItem[] = [];
+
   code: string | null = null;
   itemGroups: EasiItemCard[] = [];
   concertoBaseUrl = 'https://www.dev.easitests.com';
@@ -43,6 +47,7 @@ export class EasiTestComponent implements OnInit {
         this.easiTest = this.easiTestService.getByCode(this.code);
         this.easiItems = this.easiItemService.getAll(this.code);
         this.itemGroups = this.buildCards(this.easiItems);
+        console.log('itemGroups: ', this.itemGroups);
       } else {
         console.log('route parameter not valid');
       }
@@ -50,7 +55,31 @@ export class EasiTestComponent implements OnInit {
   }
 
   onDelete(item: EasiItemCard) {
-    console.log('going to delete item: ', item.order);
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Delete item?',
+        message: 'Are you sure you want to delete this item?',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        // do delete
+        console.log('before delete: ', this.easiItems);
+        item.items.forEach((x) => {
+          console.log('going to delete item: ', x.id);
+          this.easiItemService.delete(this.code, x.id);
+        });
+        this.easiItems = this.easiItemService.getAll(this.code);
+        console.log('after delete ', this.easiItems);
+        this.itemGroups = this.buildCards(this.easiItems);
+      } else {
+        console.log('not going to delete item', item.order);
+      }
+    });
   }
 
   onEdit(item: EasiItemCard) {

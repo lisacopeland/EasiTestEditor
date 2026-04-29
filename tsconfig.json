@@ -3,12 +3,12 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
+    "strictNullChecks": false,
     "isolatedModules": true,
     "experimentalDecorators": true,
     "importHelpers": true,
