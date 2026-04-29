@@ -6,22 +6,17 @@ import { EasiItem } from '../interfaces/easi-item.interface';
 import { EasiTestService } from '../services/easi-test.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 
-interface EasiItemGroup {
-  stemNumber: number;
+interface EasiItemCard {
+  order: number;
+  title: string;
   imageSrc?: string;
   items: EasiItem[];
 }
-
-interface ParsedStem {
-  number: number | null;
-  imageSrc?: string;
-  text: string;
-}
-
 @Component({
   selector: 'app-easi-test',
-  imports: [MatButtonModule, MatCardModule],
+  imports: [MatButtonModule, MatCardModule, MatIconModule],
   templateUrl: './easi-test.component.html',
   styleUrl: './easi-test.component.scss',
 })
@@ -33,7 +28,7 @@ export class EasiTestComponent implements OnInit {
   easiTest: EasiTest | undefined;
   easiItems: EasiItem[] = [];
   code: string | null = null;
-  itemGroups: EasiItemGroup[] = [];
+  itemGroups: EasiItemCard[] = [];
   concertoBaseUrl = 'https://www.dev.easitests.com';
 
   constructor() {
@@ -47,95 +42,100 @@ export class EasiTestComponent implements OnInit {
       if (this.code) {
         this.easiTest = this.easiTestService.getByCode(this.code);
         this.easiItems = this.easiItemService.getAll(this.code);
-        this.itemGroups = this.groupItemsByStemNumber(this.easiItems);
+        this.itemGroups = this.buildCards(this.easiItems);
       } else {
         console.log('route parameter not valid');
       }
     });
   }
-  private groupItemsByStemNumber(items: EasiItem[]): EasiItemGroup[] {
-    const groups = new Map<number, EasiItemGroup>();
+
+  onDelete(item: EasiItemCard) {
+    console.log('going to delete item: ', item.order);
+  }
+
+  onEdit(item: EasiItemCard) {
+    console.log('going to edit item: ', item.order);
+  }
+
+  private buildCards(items: EasiItem[]): EasiItemCard[] {
+    const groups = new Map<number, EasiItemCard>();
+
+    let maxOrder = 0;
+    const noStemItems: EasiItem[] = [];
 
     for (const item of items) {
-      const stemNumber = this.getStemNumber(item.stem);
+      const parsed = this.parseStem(item.stem);
 
-      if (stemNumber === null) {
+      if (parsed.order === null) {
+        noStemItems.push(item);
         continue;
       }
 
-      if (!groups.has(stemNumber)) {
-        groups.set(stemNumber, {
-          stemNumber,
-          imageSrc: this.getImageSrc(item.stem),
+      maxOrder = Math.max(maxOrder, parsed.order);
+
+      if (!groups.has(parsed.order)) {
+        groups.set(parsed.order, {
+          order: parsed.order,
+          title: parsed.title || `Item ${parsed.order}`,
+          imageSrc: parsed.imageSrc,
           items: [],
         });
       }
 
-      const group = groups.get(stemNumber)!;
+      const group = groups.get(parsed.order)!;
 
-      if (!group.imageSrc) {
-        group.imageSrc = this.getImageSrc(item.stem);
+      if (!group.imageSrc && parsed.imageSrc) {
+        group.imageSrc = parsed.imageSrc;
       }
 
       group.items.push(item);
     }
 
-    return [...groups.values()].sort((a, b) => a.stemNumber - b.stemNumber);
-  }
+    // Handle null stems → each gets its own card at the end
+    let nextOrder = maxOrder + 1;
 
-  private getStemNumber(stem?: string | null): number | null {
-    if (!stem) {
-      return null;
+    for (const item of noStemItems) {
+      groups.set(nextOrder, {
+        order: nextOrder,
+        title: item.question,
+        items: [item],
+      });
+
+      nextOrder++;
     }
 
-    const match = stem.trim().match(/^(\d+)/);
-
-    return match ? Number(match[1]) : null;
+    return [...groups.values()].sort((a, b) => a.order - b.order);
   }
 
-  private parseStem(stem?: string | null): ParsedStem {
-    const rawStem = stem?.trim() ?? '';
+  private parseStem(stem?: string | null): {
+    order: number | null;
+    title: string;
+    imageSrc?: string;
+  } {
+    if (!stem) {
+      return { order: null, title: '' };
+    }
 
-    const numberMatch = rawStem.match(/^(\d+)/);
-    const number = numberMatch ? Number(numberMatch[1]) : null;
+    const raw = stem.trim();
 
-    const imageSrc = this.extractImageSrc(rawStem);
+    // Extract number (1, 1., 1 -, etc)
+    const numberMatch = raw.match(/^(\d+)\s*[.\-)]?\s*/);
+    const order = numberMatch ? Number(numberMatch[1]) : null;
 
-    const text = rawStem
-      .replace(/^(\d+)/, '')
+    // Extract image
+    const imageMatch = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
+    let imageSrc = imageMatch?.[1];
+
+    if (imageSrc && !imageSrc.startsWith('http')) {
+      imageSrc = encodeURI(`https://www.dev.easitests.com${imageSrc}`);
+    }
+
+    // Extract text (remove number + img)
+    const title = raw
+      .replace(/^(\d+)\s*[.\-)]?\s*/, '')
       .replace(/<img[^>]*>/gi, '')
       .trim();
 
-    return {
-      number,
-      imageSrc,
-      text,
-    };
-  }
-
-  private extractImageSrc(stem: string): string | undefined {
-    const match = stem.match(/<img[^>]+src=["']([^"']+)["']/i);
-    const src = match?.[1];
-
-    if (!src) {
-      return undefined;
-    }
-
-    if (src.startsWith('http')) {
-      return src;
-    }
-
-    return encodeURI(`${this.concertoBaseUrl}${src}`);
-  }
-
-  private getImageSrc(stem?: string | null): string | undefined {
-    if (!stem) return;
-
-    const match = stem.match(/<img[^>]+src=["']([^"']+)["']/i);
-    const src = match?.[1];
-
-    if (!src) return;
-
-    return src.startsWith('http') ? src : encodeURI(`${this.concertoBaseUrl}${src}`);
+    return { order, title, imageSrc };
   }
 }

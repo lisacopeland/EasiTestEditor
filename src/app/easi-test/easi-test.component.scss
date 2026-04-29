@@ -5,7 +5,14 @@
 }
 
 .stem-card {
-  padding-bottom: 8px;
+  width: 85%;
+}
+
+.header-row {
+  display: flex;
+  flex-direction: row;
+  padding-right: 15px;
+  justify-content: space-between;
 }
 
 .stem-image {
@@ -16,9 +23,18 @@
   margin: 8px 16px 16px;
 }
 
+.stem-title {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+}
+
 .question-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
   padding: 8px 0;
-  border-top: 1px solid #e0e0e0;
 }
 
 .question-label {

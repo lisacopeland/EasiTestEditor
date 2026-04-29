@@ -1,26 +1,46 @@
-<div>Test: {{easiTest?.title}}</div>
+<h2>Test: {{easiTest?.title}}</h2>
 
 <div class="test-groups">
-  @for (group of itemGroups; track group.stemNumber) {
+  @for (group of itemGroups; track group.order) {
   <mat-card class="stem-card">
-    <mat-card-header>
-      <mat-card-title>
-        {{ group.stemNumber }}
+    <mat-card-header class="header-row">
+      <mat-card-title class="stem-title">
+        <div>
+          <div>
+            {{ group.order }}
+          </div>
+          <div>
+            @if (group.imageSrc) {
+            <img class="stem-image" height=100 width=100 [src]="group.imageSrc" [alt]="'Stem image ' + group.order" />
+            } @else {
+            <div>
+              {{ group.title }}
+            </div>
+            }
+          </div>
+        </div>
+
       </mat-card-title>
+      <div>
+        <button mat-icon-button (click)="onEdit(group)" color="accent" aria-label="Edit icon button">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button (click)="onDelete(group)" color="accent" aria-label="Delete icon button">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
     </mat-card-header>
 
-    @if (group.imageSrc) {
-    <img class="stem-image" height=100 width=100 [src]="group.imageSrc" [alt]="'Stem image ' + group.stemNumber" />
-    }
 
     <mat-card-content>
-      @for (item of group.items; track item.id) {
       <div class="question-row">
+        @for (item of group.items; track item.id) {
         <div class="question-text">
           {{ item.trait }}
         </div>
+        }
       </div>
-      @if (item.optionLabel1 !== null) {
+      <!--       @if (item.optionLabel1 !== null) {
       <div class="question-row">
         Option 1
         Label: {{item.optionLabel1}} Value: {{item.optionValue1}} Score: {{item.optionScore1}}
@@ -49,9 +69,9 @@
         Option 5
         Label: {{item.optionLabel5}} Value: {{item.optionValue5}} Score: {{item.optionScore5}}
       </div>
-      }
+      } -->
 
-      }
+
     </mat-card-content>
   </mat-card>
   }
